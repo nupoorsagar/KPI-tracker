@@ -30,21 +30,19 @@ lucide-react, zod, Supabase (Postgres, Auth, Realtime, RLS).
 
 ## Confirmation emails
 
-With Supabase's default email template, the confirmation link signs the user
-straight in only if it opens in the same browser they signed up in. Opened
-anywhere else (e.g. Outlook launching a different browser), the email is still
-confirmed, and the app shows "Your email is confirmed. Sign in to continue."
+Use the branded template in `supabase/templates/confirm-signup.html`. Paste it
+into **Authentication → Emails → Templates → Confirm signup** in Supabase, with
+the subject `Confirm your KPI Tracker account`. It needs custom SMTP to be on.
 
-To make the link sign people in from any browser, change the template in
-**Authentication → Emails → Confirm signup** so the link is:
+The email links to `/auth/confirm?token_hash=...`, which forwards to
+`/auth/verify`: a page with a **Confirm email address** button. The account is
+only confirmed when a person presses that button. Mail security scanners
+(Microsoft Safe Links, VIPRE, ...) open every link before the recipient does;
+if opening the link confirmed it, the scanner would use up the one-time token
+and the person's own click would then fail with "link expired".
 
-```html
-<a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email">Confirm your email</a>
-```
-
-and set **Authentication → URL Configuration → Site URL** to the app's URL
-(`http://localhost:3000` in development). `/auth/confirm` already handles both
-link styles.
+Set **Authentication → URL Configuration → Site URL** to the app's address
+*without* a trailing slash (e.g. `https://kpi-tracker-orpin-seven.vercel.app`).
 
 ## How privacy works
 

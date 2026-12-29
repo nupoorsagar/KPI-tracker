@@ -71,3 +71,25 @@ export async function signOut() {
   await supabase.auth.signOut();
   redirect("/login");
 }
+
+const OTP_TYPES = ["email", "signup", "invite", "magiclink", "recovery", "email_change"] as const;
+
+/**
+ * Confirms an email from the /auth/verify page. Runs only when a person
+ * presses "Confirm", so link scanners can't use up the one-time token.
+ */
+export async function confirmEmail(formData: FormData) {
+  const tokenHash = String(formData.get("token_hash") ?? "");
+  const rawType = String(formData.get("type") ?? "email");
+  const type = (OTP_TYPES as readonly string[]).includes(rawType)
+    ? (rawType as (typeof OTP_TYPES)[number])
+    : "email";
+
+  if (!tokenHash) redirect("/login?status=confirm_failed");
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.verifyOtp({ type, token_hash: tokenHash });
+  if (error) redirect("/login?status=link_expired");
+
+  redirect("/");
+}
